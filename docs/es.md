@@ -160,6 +160,9 @@ muestra en el estado de la conexión.
   se haya revocado.
 - **«rechaza la lista de instalaciones (HTTP 403)»**: el acceso a la Query API
   de la cuenta no está activo (fin de la prueba, contrato).
+- **Una entrada de «Instalaciones seguidas» se ignora**: no es un
+  identificador de instalación (un GUID como `20bb600e-019b-4e03-9df3-a0a900cda689`);
+  los registros la mencionan.
 - **Ningún dispositivo en Descubrir**: la clave no ve ninguna instalación, o
   los identificadores escritos en «Instalaciones seguidas» no son los de esta
   clave. Ejecute **Probar conexión**.

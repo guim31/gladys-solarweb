@@ -160,6 +160,9 @@ connexion.
   et AccessKeyValue, sans espace ; vérifiez que la clé n'a pas été révoquée.
 - **« refuse la liste des installations (HTTP 403) »** : l'accès Query API du
   compte n'est pas actif (fin d'essai, contrat).
+- **Une valeur des « Installations suivies » est ignorée** : ce n'est pas un
+  identifiant d'installation (un GUID comme `20bb600e-019b-4e03-9df3-a0a900cda689`) ;
+  les journaux la citent.
 - **Aucun appareil dans Découverte** : la clé ne voit aucune installation, ou
   les identifiants saisis dans « Installations suivies » ne sont pas ceux de
   cette clé. Lancez **Tester la connexion**.

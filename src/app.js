@@ -402,6 +402,8 @@ export function createApp({
   // --- Configuration -------------------------------------------------------------
 
   async function applyConfig(raw) {
+    // A cycle in flight finishes with the configuration it started with.
+    await running;
     const previous = config;
     const next = normalizeConfig(raw ?? {});
     config = next;
@@ -443,8 +445,6 @@ export function createApp({
       );
     }
     discoveredAt = -Infinity;
-    // A cycle already running uses the previous configuration: one more after it.
-    await running;
     await cycle();
     schedule();
   }

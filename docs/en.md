@@ -151,6 +151,8 @@ gives (15 minutes without one) and says so in the connection status.
   AccessKeyValue again, without spaces; check that the key was not revoked.
 - **"refuses the list of PV systems (HTTP 403)"**: the Query API access of the
   account is not active (trial ended, contract).
+- **An entry of "PV systems followed" is ignored**: it is not a PV system ID
+  (a GUID such as `20bb600e-019b-4e03-9df3-a0a900cda689`); the logs name it.
 - **No device in Discovery**: the key sees no PV system, or the IDs typed in
   "PV systems followed" are not those of this key. Run **Test the
   connection**.

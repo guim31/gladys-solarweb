@@ -204,7 +204,8 @@ export function createSolarwebService({
     async readFlow(system) {
       const flow = parseFlow(await client.get(`/pvsystems/${system.id}/flowdata`));
       const reading = readingOf(system.id);
-      reading.flow = flow;
+      // An empty answer keeps the last real values (only the online state is new).
+      reading.flow = flow.empty && reading.flow ? { ...reading.flow, online: flow.online } : flow;
       reading.flowAt = now();
       const capabilitiesChanged = learnFromFlow(system, flow);
       if (capabilitiesChanged) await persist();

@@ -157,6 +157,9 @@ Verbindungsstatus.
   Schlüssel widerrufen wurde.
 - **„verweigert aber die Liste der Anlagen (HTTP 403)“**: Der Query-API-Zugang
   des Kontos ist nicht aktiv (Testphase beendet, Vertrag).
+- **Ein Eintrag unter „Verfolgte Anlagen“ wird ignoriert**: Er ist keine
+  Anlagen-ID (eine GUID wie `20bb600e-019b-4e03-9df3-a0a900cda689`); die Logs
+  nennen ihn.
 - **Kein Gerät unter Entdecken**: Der Schlüssel sieht keine Anlage, oder die
   unter „Verfolgte Anlagen“ eingetragenen IDs gehören nicht zu diesem
   Schlüssel. Starte **Verbindung testen**.
