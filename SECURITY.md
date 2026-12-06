@@ -30,6 +30,16 @@ Gladys before reporting a problem.
 
 In scope: the code of this repository and the Docker image it publishes.
 
+What the integration handles:
+
+- the Solar.web Query API key (AccessKeyId and AccessKeyValue), stored by
+  Gladys in the integration configuration (the value as a secret field). It
+  is sent only to `https://swqapi.solarweb.com`, in the request headers, and
+  never written to the logs;
+- in `/data`, the list of PV systems followed (ID, name, time zone, Smart
+  Meter, battery) and a short SHA-256 hash of the AccessKeyId, never the key;
+- network: outgoing HTTPS to Solar.web only, nothing listens.
+
 Out of scope: Gladys Assistant itself (see its
 [security policy](https://github.com/GladysAssistant/Gladys/security/policy)),
-and the third-party services and devices the integration talks to.
+and Solar.web and the Fronius devices the integration reads.

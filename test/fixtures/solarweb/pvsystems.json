@@ -1,0 +1,48 @@
+{
+  "pvSystems": [
+    {
+      "pvSystemId": "11111111-2222-3333-4444-555555555555",
+      "name": "GEN24 house",
+      "address": {
+        "country": "AT",
+        "zipCode": "4643",
+        "street": "Example street 1",
+        "city": "Pettenbach",
+        "state": "OÖ"
+      },
+      "pictureURL": "https://froniussestimagesweprod.blob.core.windows.net/pvsystem-images/00000000-0000-0000-0000-000000000000/2b697a87-cd1a-5a78-f757-4ad08e8f6cb9",
+      "peakPower": 1900,
+      "installationDate": "2019-03-27T00:00:00Z",
+      "lastImport": "2026-05-21T04:20:06Z",
+      "meteoData": null,
+      "meteoDataExpiry": null,
+      "timeZone": "Europe/Berlin"
+    },
+    {
+      "pvSystemId": "66666666-7777-8888-9999-000000000000",
+      "name": "Symo barn",
+      "address": {
+        "country": "AT",
+        "zipCode": "4643",
+        "street": "Example street 1",
+        "city": "Pettenbach",
+        "state": "OÖ"
+      },
+      "pictureURL": "https://froniussestimagesweprod.blob.core.windows.net/pvsystem-images/00000000-0000-0000-0000-000000000000/2b697a87-cd1a-5a78-f757-4ad08e8f6cb9",
+      "peakPower": 1900,
+      "installationDate": "2020-06-08T00:00:00Z",
+      "lastImport": "2026-05-21T04:20:06Z",
+      "meteoData": "pro",
+      "meteoDataExpiry": "2026-09-09T00:00:00Z",
+      "timeZone": "Europe/Paris"
+    }
+  ],
+  "links": {
+    "first": "*/pvsystems?offset=0&limit=50",
+    "prev": null,
+    "self": "*/pvsystemsdevices?offset=0&limit=50",
+    "next": null,
+    "last": "*/pvsystems/devices?offset=0&limit=50",
+    "totalItemsCount": 2
+  }
+}

@@ -32,15 +32,20 @@ pushing.
 
 ```
 index.js                          SDK wiring only: handlers registered before connect()
-src/devices/index.js              registry of the device blueprints + dispatch helpers
-src/devices/<type>.js             one device type per file (buildDevice, onPoll, onSetValue...)
-src/scenes.js                     scene action handlers (manifest `scene_actions`)
-src/widgets.js                    dashboard widget handlers (manifest `widgets`)
+src/app.js                        life cycle: config, discovery, refresh timer, handlers, action
+src/solarweb/client.js            HTTP client of the Solar.web Query API, SolarwebError kinds
+src/solarweb/parse.js             answers -> plain values (signs of the flow documented there)
+src/solarweb/service.js           inventory of the PV systems (/data) and their readings
+src/devices.js                    one Gladys device per PV system, its states
+src/triggers.js                   scene triggers (offline, error message, export threshold)
+src/widgets.js                    the "pv_system" dashboard widget
+src/i18n.js                       every user-facing text, en/fr/de/es
 src/config.js                     DEFAULT_CONFIG (mirrors the manifest defaults) + normalization
-src/weather.js                    example driver (Open-Meteo)
-gladys-assistant-integration.json manifest: name, config_schema, actions, image...
-docs/en.md, docs/fr.md            user documentation, re-hosted by Gladys (mandatory)
-test/                             node --test, against the SDK's fake Gladys (integration-sdk/testing)
+src/store.js, src/issues.js       JSON files under /data; failures logged once
+gladys-assistant-integration.json manifest: name, config_schema, actions, triggers, widget
+docs/{en,fr,de,es}.md             user documentation, re-hosted by Gladys (mandatory)
+test/                             node --test, against the SDK's fake Gladys and a fake Solar.web
+test/helpers/fakeSolarweb.js      fake Query API faithful to the documentation (also an HTTP server)
 .github/scripts/release.mjs       release helpers (manifest bump, changelog), tested in test/
 ```
 
@@ -259,3 +264,31 @@ long, et sur un « Sie »/« Ihr… » de politesse en allemand. Le store exige 
 - Docs `en`, `fr`, `de`, `es` avec les mêmes sections.
 - Chauffe, ouverture, sécurité : ne rien rendre pilotable « comme un thermostat » ou par un assistant
   vocal quand une erreur serait dangereuse (leçon d'OctoPrint).
+
+## Solar.web Query API (cette intégration)
+
+- Documentation : manuel « Solar.web Query API » (PDF Fronius, `SE_UI_API_InterfaceDocumentation_EN.pdf`)
+  et Swagger de `https://swqapi.solarweb.com` (`/swagger/v1/swagger.json`). Racine actuelle
+  `https://swqapi.solarweb.com` ; l'ancienne `https://api.solarweb.com/swqapi` répond encore.
+- Authentification : en-têtes `AccessKeyId` (`FKIA…`, 36 caractères) et `AccessKeyValue` (GUID secret).
+  401 = clé refusée ; 403 = clé valide mais ressource refusée (installation partagée en invité, ou
+  **messages : droits de superviseur exigés**).
+- **Signes du flux** (manuel, Flowdata) : « positive values are going to the inverter, negative values
+  from the inverter to somewhere else » et « PowerBattCharge is negative when charging ». Donc
+  `PowerFeedIn` > 0 = soutirage, `PowerLoad` < 0 = consommation, `PowerBattCharge` > 0 = décharge.
+  Sans Smart Meter, seul `PowerOutput` est renseigné. Le flux revient parfois **vide (null)** le temps
+  que Solar.web interroge les appareils : ne jamais publier 0 à la place.
+- `battMode` : un nom (`Normal`…) dans le Swagger, un nombre dans les vieux exemples : les deux gérés.
+- `aggrdata` : `from=yyyy|yyyy-MM|yyyy-MM-dd&duration=1&channel=…` donne une période ; dates locales =
+  fuseau de l'installation. `EnergyProductionTotal` exige un Smart Meter, sinon `EnergyOutput`.
+  Agrégation **horaire** côté Solar.web : relire plus souvent ne sert à rien.
+- **Facturation au point de données** : flowdata = 1 point par requête ; aggrdata = canaux × périodes ;
+  messages = 1 point par message renvoyé ; listes d'ID et compteurs gratuits. D'où : flux toutes les
+  5 à 60 min, énergies et messages une fois par heure, liste une fois par jour, seules les
+  installations ajoutées dans Gladys sont lues.
+- Débit : typiquement 30 000/h, 1 000/min, 100/s ; 429 avec `x-rate-limit-reset` (UTC). Pause de toutes
+  les requêtes jusque-là (15 min sans en-tête, 2 h au plus).
+- Messages : `/messages/{lang}?from=…` (`from` obligatoire) ; réponse `{ messages: [...] }` (Swagger)
+  ou tableau nu (manuel). Erreur = `stateSeverity` ou `stateType` « Error ».
+- Aucun accès réel pendant le développement : faux serveur `test/helpers/fakeSolarweb.js`, fixtures =
+  exemples de la documentation.

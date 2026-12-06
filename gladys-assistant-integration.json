@@ -1,177 +1,500 @@
 {
   "manifest_version": 1,
   "type": "device",
-  "name": "Demo Devices Template",
+  "name": "Fronius Solar.web",
   "description": {
-    "en": "Starter template showing sensors, a switch, a dimmable light and a smart plug.",
-    "fr": "Template de démarrage : capteurs, interrupteur, lampe variable et prise connectée."
+    "en": "Fronius PV systems via the Solar.web cloud: production, grid, house, battery, errors.",
+    "fr": "Installations Fronius via le cloud Solar.web : production, réseau, maison, batterie, erreurs.",
+    "de": "Fronius-Anlagen über die Solar.web-Cloud: Produktion, Netz, Haus, Batterie, Fehler.",
+    "es": "Instalaciones Fronius vía la nube Solar.web: producción, red, casa, batería, errores."
   },
   "version": "1.0.0",
-  "docker_image": "ghcr.io/gladysassistant/integration-template-js:1.0.0",
+  "docker_image": "ghcr.io/guim31/gladys-solarweb:1.0.0",
   "gladys_version": ">=5.1.0",
-  "cover_image": "https://raw.githubusercontent.com/GladysAssistant/integration-template-js/master/cover.png",
-  "categories": ["lighting", "security", "environment"],
-  "transports": ["local", "cloud"],
+  "cover_image": "https://raw.githubusercontent.com/guim31/gladys-solarweb/main/cover.png",
+  "categories": ["energy"],
+  "transports": ["cloud"],
   "config_schema": [
     {
       "key": "intro",
       "type": "section",
-      "label": { "en": "Getting started", "fr": "Pour commencer" },
+      "label": {
+        "en": "Connect your Solar.web Query API key",
+        "fr": "Connecter votre clé Solar.web Query API",
+        "de": "Deinen Solar.web-Query-API-Schlüssel verbinden",
+        "es": "Conectar su clave de Solar.web Query API"
+      },
       "description": {
-        "en": "The demo weather station reads real data from the free Open-Meteo API: pick the coordinates to observe. No account, no API key.",
-        "fr": "La station météo de démonstration lit de vraies données via l'API gratuite Open-Meteo : choisissez les coordonnées à observer. Pas de compte, pas de clé d'API."
+        "en": "The Solar.web Query API is a paid Fronius service for business partners: ask Fronius for an access, then create a key in your Solar.web user settings (API keys). If your inverter is on your local network, the Fronius integration (local Solar API) is free and more responsive.",
+        "fr": "La Solar.web Query API est un service payant de Fronius réservé aux partenaires professionnels : demandez un accès à Fronius, puis créez une clé dans vos réglages utilisateur Solar.web (clés d'API). Si votre onduleur est sur votre réseau local, l'intégration Fronius (Solar API locale) est gratuite et plus réactive.",
+        "de": "Die Solar.web Query API ist ein kostenpflichtiger Fronius-Dienst für Geschäftspartner: Frag Fronius nach einem Zugang und erstelle dann einen Schlüssel in deinen Solar.web-Benutzereinstellungen (API-Schlüssel). Steht dein Wechselrichter in deinem lokalen Netz, ist die Fronius-Integration (lokale Solar API) kostenlos und reaktionsschneller.",
+        "es": "La Solar.web Query API es un servicio de pago de Fronius para socios profesionales: solicite un acceso a Fronius y luego cree una clave en sus ajustes de usuario de Solar.web (claves de API). Si su inversor está en su red local, la integración Fronius (Solar API local) es gratuita y más reactiva."
       },
       "links": [
         {
-          "url": "https://open-meteo.com/en/docs",
-          "label": { "en": "Open-Meteo documentation", "fr": "Documentation Open-Meteo" }
+          "label": {
+            "en": "Solar.web Query API",
+            "fr": "Solar.web Query API",
+            "de": "Solar.web Query API",
+            "es": "Solar.web Query API"
+          },
+          "url": "https://www.fronius.com/en/solarweb-query-api"
         }
       ]
     },
     {
-      "key": "latitude",
-      "type": "number",
-      "label": { "en": "Latitude", "fr": "Latitude" },
-      "description": {
-        "en": "Latitude used for the demo weather sensor.",
-        "fr": "Latitude utilisée par le capteur météo de démonstration."
+      "key": "access_key_id",
+      "type": "string",
+      "label": {
+        "en": "AccessKeyId",
+        "fr": "AccessKeyId",
+        "de": "AccessKeyId",
+        "es": "AccessKeyId"
       },
-      "placeholder": { "en": "e.g. 48.8566", "fr": "ex. 48.8566" },
-      "required": true,
-      "default": 48.8566,
-      "min": -90,
-      "max": 90
+      "description": {
+        "en": "The identifier of the key, 36 characters starting with FKIA.",
+        "fr": "L'identifiant de la clé, 36 caractères commençant par FKIA.",
+        "de": "Die Kennung des Schlüssels, 36 Zeichen, beginnt mit FKIA.",
+        "es": "El identificador de la clave, 36 caracteres que empiezan por FKIA."
+      },
+      "placeholder": {
+        "en": "FKIA…",
+        "fr": "FKIA…",
+        "de": "FKIA…",
+        "es": "FKIA…"
+      },
+      "required": true
     },
     {
-      "key": "longitude",
-      "type": "number",
-      "label": { "en": "Longitude", "fr": "Longitude" },
-      "description": {
-        "en": "Longitude used for the demo weather sensor.",
-        "fr": "Longitude utilisée par le capteur météo de démonstration."
+      "key": "access_key_value",
+      "type": "secret",
+      "label": {
+        "en": "AccessKeyValue",
+        "fr": "AccessKeyValue",
+        "de": "AccessKeyValue",
+        "es": "AccessKeyValue"
       },
-      "placeholder": { "en": "e.g. 2.3522", "fr": "ex. 2.3522" },
-      "required": true,
-      "default": 2.3522,
-      "min": -180,
-      "max": 180
+      "description": {
+        "en": "The secret value of the key, shown once by Solar.web when the key is created.",
+        "fr": "La valeur secrète de la clé, affichée une seule fois par Solar.web à sa création.",
+        "de": "Der geheime Wert des Schlüssels, den Solar.web nur einmal bei der Erstellung anzeigt.",
+        "es": "El valor secreto de la clave, que Solar.web muestra una sola vez al crearla."
+      },
+      "required": true
     },
     {
-      "key": "unit",
+      "key": "pv_systems",
+      "type": "string",
+      "label": {
+        "en": "PV systems followed",
+        "fr": "Installations suivies",
+        "de": "Verfolgte Anlagen",
+        "es": "Instalaciones seguidas"
+      },
+      "description": {
+        "en": "PV system IDs separated by commas. Leave empty to follow every PV system of the key. The \"Test the connection\" action lists them.",
+        "fr": "Identifiants d'installation séparés par des virgules. Laissez vide pour suivre toutes les installations de la clé. L'action « Tester la connexion » les liste.",
+        "de": "Anlagen-IDs, durch Kommas getrennt. Leer lassen, um alle Anlagen des Schlüssels zu verfolgen. Die Aktion „Verbindung testen“ listet sie auf.",
+        "es": "Identificadores de instalación separados por comas. Déjelo vacío para seguir todas las instalaciones de la clave. La acción «Probar conexión» las enumera."
+      },
+      "placeholder": {
+        "en": "e.g. 20bb600e-019b-4e03-9df3-a0a900cda689",
+        "fr": "ex. 20bb600e-019b-4e03-9df3-a0a900cda689",
+        "de": "z. B. 20bb600e-019b-4e03-9df3-a0a900cda689",
+        "es": "p. ej. 20bb600e-019b-4e03-9df3-a0a900cda689"
+      },
+      "required": false
+    },
+    {
+      "key": "poll_interval",
       "type": "select",
-      "label": { "en": "Temperature unit", "fr": "Unité de température" },
+      "label": {
+        "en": "Refresh interval",
+        "fr": "Intervalle de rafraîchissement",
+        "de": "Aktualisierungsintervall",
+        "es": "Intervalo de actualización"
+      },
+      "description": {
+        "en": "How often the power flow is read. Each request is billed by Fronius as a data point; energies and messages are read once an hour.",
+        "fr": "Fréquence de lecture des flux de puissance. Chaque requête est facturée par Fronius comme un point de données ; énergies et messages sont lus une fois par heure.",
+        "de": "Wie oft die Leistungsflüsse gelesen werden. Jede Anfrage rechnet Fronius als Datenpunkt ab; Energien und Meldungen werden einmal pro Stunde gelesen.",
+        "es": "Frecuencia de lectura de los flujos de potencia. Fronius factura cada solicitud como un punto de datos; las energías y los mensajes se leen una vez por hora."
+      },
       "required": false,
-      "default": "celsius",
+      "default": "5",
       "options": [
-        { "value": "celsius", "label": { "en": "Celsius", "fr": "Celsius" } },
-        { "value": "fahrenheit", "label": { "en": "Fahrenheit", "fr": "Fahrenheit" } }
+        {
+          "value": "5",
+          "label": {
+            "en": "5 minutes",
+            "fr": "5 minutes",
+            "de": "5 Minuten",
+            "es": "5 minutos"
+          }
+        },
+        {
+          "value": "10",
+          "label": {
+            "en": "10 minutes",
+            "fr": "10 minutes",
+            "de": "10 Minuten",
+            "es": "10 minutos"
+          }
+        },
+        {
+          "value": "15",
+          "label": {
+            "en": "15 minutes",
+            "fr": "15 minutes",
+            "de": "15 Minuten",
+            "es": "15 minutos"
+          }
+        },
+        {
+          "value": "30",
+          "label": {
+            "en": "30 minutes",
+            "fr": "30 minutes",
+            "de": "30 Minuten",
+            "es": "30 minutos"
+          }
+        },
+        {
+          "value": "60",
+          "label": {
+            "en": "60 minutes",
+            "fr": "60 minutes",
+            "de": "60 Minuten",
+            "es": "60 minutos"
+          }
+        }
       ]
     },
     {
-      "key": "poll_frequency",
+      "key": "export_threshold",
       "type": "number",
-      "label": { "en": "Refresh interval (s)", "fr": "Intervalle de rafraîchissement (s)" },
+      "label": {
+        "en": "Export threshold (W)",
+        "fr": "Seuil d'injection (W)",
+        "de": "Einspeiseschwelle (W)",
+        "es": "Umbral de exportación (W)"
+      },
       "description": {
-        "en": "How often sensors are polled, in seconds (one minute minimum).",
-        "fr": "Fréquence d'interrogation des capteurs, en secondes (une minute minimum)."
+        "en": "Grid export that fires the \"Export above the threshold\" scene trigger. 0 turns it off.",
+        "fr": "Injection dans le réseau qui déclenche le déclencheur de scène « Injection au-dessus du seuil ». 0 le désactive.",
+        "de": "Netzeinspeisung, die den Szenen-Auslöser „Einspeisung über der Schwelle“ auslöst. 0 schaltet ihn aus.",
+        "es": "Exportación a la red que activa el desencadenante de escena «Exportación por encima del umbral». 0 lo desactiva."
       },
       "required": false,
-      "default": 300,
-      "min": 60,
-      "max": 3600
+      "default": 1500,
+      "min": 0,
+      "max": 100000
+    },
+    {
+      "key": "language",
+      "type": "select",
+      "label": {
+        "en": "Language of the device texts",
+        "fr": "Langue des textes des appareils",
+        "de": "Sprache der Gerätetexte",
+        "es": "Idioma de los textos de los dispositivos"
+      },
+      "description": {
+        "en": "Names given to new devices and features, and the Solar.web error messages.",
+        "fr": "Noms donnés aux nouveaux appareils et fonctionnalités, et messages d'erreur de Solar.web.",
+        "de": "Namen neuer Geräte und Funktionen sowie die Fehlermeldungen von Solar.web.",
+        "es": "Nombres de los nuevos dispositivos y funciones, y mensajes de error de Solar.web."
+      },
+      "required": false,
+      "default": "fr",
+      "options": [
+        {
+          "value": "fr",
+          "label": {
+            "en": "French",
+            "fr": "Français",
+            "de": "Französisch",
+            "es": "Francés"
+          }
+        },
+        {
+          "value": "en",
+          "label": {
+            "en": "English",
+            "fr": "Anglais",
+            "de": "Englisch",
+            "es": "Inglés"
+          }
+        },
+        {
+          "value": "de",
+          "label": {
+            "en": "German",
+            "fr": "Allemand",
+            "de": "Deutsch",
+            "es": "Alemán"
+          }
+        },
+        {
+          "value": "es",
+          "label": {
+            "en": "Spanish",
+            "fr": "Espagnol",
+            "de": "Spanisch",
+            "es": "Español"
+          }
+        }
+      ]
     }
   ],
   "actions": [
     {
-      "key": "test_weather",
-      "label": { "en": "Test the weather provider", "fr": "Tester le fournisseur météo" },
-      "timeout_seconds": 30
-    },
-    {
-      "key": "identify",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "fields": [
-        {
-          "key": "device",
-          "type": "select",
-          "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
-        }
-      ]
+      "key": "test_connection",
+      "label": {
+        "en": "Test the connection",
+        "fr": "Tester la connexion",
+        "de": "Verbindung testen",
+        "es": "Probar conexión"
+      },
+      "description": {
+        "en": "Checks the key and lists the PV systems followed.",
+        "fr": "Vérifie la clé et liste les installations suivies.",
+        "de": "Prüft den Schlüssel und listet die verfolgten Anlagen auf.",
+        "es": "Comprueba la clave y enumera las instalaciones seguidas."
+      },
+      "timeout_seconds": 60
     }
   ],
   "scene_triggers": [
     {
-      "key": "motion_detected",
-      "label": { "en": "Motion detected", "fr": "Mouvement détecté" },
+      "key": "system_offline",
+      "label": {
+        "en": "Solar.web system offline",
+        "fr": "Installation Solar.web hors ligne",
+        "de": "Solar.web-Anlage offline",
+        "es": "Instalación Solar.web sin conexión"
+      },
       "description": {
-        "en": "A demo motion sensor saw a person or an animal move.",
-        "fr": "Un détecteur de démonstration a vu bouger une personne ou un animal."
+        "en": "Solar.web no longer sees the PV system: Datamanager without Internet, power cut.",
+        "fr": "Solar.web ne voit plus l'installation : Datamanager sans Internet, coupure de courant.",
+        "de": "Solar.web sieht die Anlage nicht mehr: Datamanager ohne Internet, Stromausfall.",
+        "es": "Solar.web ya no ve la instalación: Datamanager sin Internet, corte de luz."
       },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Sensor", "fr": "Détecteur" }
-        },
-        {
-          "key": "target",
-          "type": "multi_select",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" },
-          "options": [
-            { "value": "person", "label": { "en": "Person", "fr": "Personne" } },
-            { "value": "animal", "label": { "en": "Animal", "fr": "Animal" } }
-          ]
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          },
+          "description": {
+            "en": "Leave empty for any PV system.",
+            "fr": "Laisser vide pour n'importe quelle installation.",
+            "de": "Leer lassen für eine beliebige Anlage.",
+            "es": "Déjelo vacío para cualquier instalación."
+          }
         }
       ],
       "variables": [
         {
-          "key": "target",
+          "key": "system",
           "type": "string",
-          "label": { "en": "What moved", "fr": "Ce qui a bougé" }
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          }
         }
       ]
-    }
-  ],
-  "scene_actions": [
+    },
     {
-      "key": "identify_device",
-      "label": { "en": "Identify a device", "fr": "Identifier un appareil" },
-      "description": {
-        "en": "Make a device signal itself (the demo light blinks).",
-        "fr": "Fait se signaler un appareil (la lampe de démonstration clignote)."
+      "key": "error_message",
+      "label": {
+        "en": "New Solar.web error message",
+        "fr": "Nouveau message d'erreur Solar.web",
+        "de": "Neue Solar.web-Fehlermeldung",
+        "es": "Nuevo mensaje de error de Solar.web"
       },
-      "timeout_seconds": 15,
+      "description": {
+        "en": "Solar.web logged a new error for the PV system. Its code and text can be used in the scene.",
+        "fr": "Solar.web a enregistré une nouvelle erreur pour l'installation. Son code et son texte sont utilisables dans la scène.",
+        "de": "Solar.web hat einen neuen Fehler für die Anlage erfasst. Code und Text sind in der Szene verfügbar.",
+        "es": "Solar.web ha registrado un nuevo error para la instalación. Su código y su texto se pueden usar en la escena."
+      },
       "fields": [
         {
           "key": "device",
           "type": "select",
           "source": "devices",
-          "label": { "en": "Device", "fr": "Appareil" },
-          "required": true
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          },
+          "description": {
+            "en": "Leave empty for any PV system.",
+            "fr": "Laisser vide pour n'importe quelle installation.",
+            "de": "Leer lassen für eine beliebige Anlage.",
+            "es": "Déjelo vacío para cualquier instalación."
+          }
         }
       ],
-      "outputs": [
+      "variables": [
         {
-          "key": "signalled",
-          "type": "boolean",
-          "label": { "en": "Device signalled", "fr": "Appareil signalé" }
+          "key": "system",
+          "type": "string",
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          }
+        },
+        {
+          "key": "code",
+          "type": "number",
+          "label": {
+            "en": "Error code",
+            "fr": "Code d'erreur",
+            "de": "Fehlercode",
+            "es": "Código de error"
+          }
+        },
+        {
+          "key": "message",
+          "type": "string",
+          "label": {
+            "en": "Message",
+            "fr": "Message",
+            "de": "Meldung",
+            "es": "Mensaje"
+          }
+        }
+      ]
+    },
+    {
+      "key": "export_above_threshold",
+      "label": {
+        "en": "Export above the threshold",
+        "fr": "Injection au-dessus du seuil",
+        "de": "Einspeisung über der Schwelle",
+        "es": "Exportación por encima del umbral"
+      },
+      "description": {
+        "en": "The grid export rose above the threshold of the configuration. Fires again only after going back under it.",
+        "fr": "L'injection dans le réseau a dépassé le seuil de la configuration. Ne se redéclenche qu'après être repassée en dessous.",
+        "de": "Die Netzeinspeisung hat die Schwelle der Konfiguration überschritten. Löst erst erneut aus, nachdem sie wieder darunter lag.",
+        "es": "La exportación a la red ha superado el umbral de la configuración. Solo se vuelve a activar tras bajar de nuevo por debajo."
+      },
+      "fields": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          },
+          "description": {
+            "en": "Leave empty for any PV system.",
+            "fr": "Laisser vide pour n'importe quelle installation.",
+            "de": "Leer lassen für eine beliebige Anlage.",
+            "es": "Déjelo vacío para cualquier instalación."
+          }
+        }
+      ],
+      "variables": [
+        {
+          "key": "system",
+          "type": "string",
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          }
+        },
+        {
+          "key": "power",
+          "type": "number",
+          "label": {
+            "en": "Export (W)",
+            "fr": "Injection (W)",
+            "de": "Einspeisung (W)",
+            "es": "Exportación (W)"
+          }
         }
       ]
     }
   ],
   "widgets": [
     {
-      "key": "demo_status",
-      "label": { "en": "Demo status", "fr": "État de la démo" },
-      "description": {
-        "en": "Live temperature and plug power, plug connection and observed location.",
-        "fr": "Température et puissance en direct, connexion de la prise, position observée."
+      "key": "pv_system",
+      "label": {
+        "en": "Solar.web",
+        "fr": "Solar.web",
+        "de": "Solar.web",
+        "es": "Solar.web"
       },
-      "icon": "activity",
-      "action_timeout_seconds": 15
+      "description": {
+        "en": "Solar, house, grid and battery flows of a PV system, today's production, status.",
+        "fr": "Flux solaire, maison, réseau et batterie d'une installation, production du jour, état.",
+        "de": "Solar-, Haus-, Netz- und Batterieflüsse einer Anlage, Produktion heute, Status.",
+        "es": "Flujos solar, casa, red y batería de una instalación, producción de hoy, estado."
+      },
+      "icon": "sun",
+      "settings": [
+        {
+          "key": "device",
+          "type": "select",
+          "source": "devices",
+          "label": {
+            "en": "PV system",
+            "fr": "Installation",
+            "de": "Anlage",
+            "es": "Instalación"
+          },
+          "description": {
+            "en": "The first one when empty.",
+            "fr": "La première si vide.",
+            "de": "Die erste, wenn leer.",
+            "es": "La primera si está vacío."
+          },
+          "required": false
+        },
+        {
+          "key": "show_chart",
+          "type": "boolean",
+          "label": {
+            "en": "Show the chart of the day",
+            "fr": "Afficher le graphique du jour",
+            "de": "Tagesdiagramm anzeigen",
+            "es": "Mostrar el gráfico del día"
+          },
+          "required": false,
+          "default": true
+        },
+        {
+          "key": "show_status",
+          "type": "boolean",
+          "label": {
+            "en": "Show the status list",
+            "fr": "Afficher la liste d'état",
+            "de": "Statusliste anzeigen",
+            "es": "Mostrar la lista de estado"
+          },
+          "required": false,
+          "default": true
+        }
+      ]
     }
   ]
 }
