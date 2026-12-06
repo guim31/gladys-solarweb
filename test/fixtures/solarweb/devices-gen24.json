@@ -1,0 +1,144 @@
+{
+  "devices": [
+    {
+      "deviceType": "Inverter",
+      "deviceId": "c94ce7e1-a45b-4081-9ecf-6b0fdf691b5a",
+      "deviceName": "Symo GEN24 10.0 Plus",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "123456789",
+      "deviceTypeDetails": "Symo GEN24 10.0 Plus",
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "nodeType": 254,
+      "numberMPPTrackers": 2,
+      "numberPhases": 3,
+      "peakPower": {
+        "dc1": 5200,
+        "dc2": 4800
+      },
+      "mppTrackers": [
+        {
+          "name": "dc1",
+          "power": 5200
+        },
+        {
+          "name": "dc2",
+          "power": 4800
+        }
+      ],
+      "nominalAcPower": 10000,
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": null,
+        "availableVersion": null
+      },
+      "isActive": true,
+      "activationDate": "2024-02-09T18:24:01Z",
+      "deactivationDate": null
+    },
+    {
+      "deviceType": "Battery",
+      "deviceId": "10005a0a-2c15-4f02-b4a9-b6d34d4f9c8f",
+      "deviceName": "Reserva Pro",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "123456789",
+      "capacity": 26670,
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "maxChargePower": 10000,
+      "maxDischargePower": 10000,
+      "maxSOC": 100,
+      "minSOC": 15,
+      "firmware": {
+        "updateAvailable": true,
+        "installedVersion": "1.0.3-2",
+        "availableVersion": "1.0.4-7"
+      },
+      "isActive": true,
+      "activationDate": "2024-02-09T18:24:02Z",
+      "deactivationDate": null
+    },
+    {
+      "deviceType": "SmartMeter",
+      "deviceId": "939f59ec-ca49-4609-9e56-afc22035ffdf",
+      "deviceName": "PowerMeter",
+      "deviceManufacturer": "Fronius",
+      "deviceCategory": "Primary Meter",
+      "deviceLocation": "Grid",
+      "serialNumber": "123456789",
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": null,
+        "availableVersion": null
+      },
+      "isActive": true,
+      "activationDate": "2024-02-09T18:24:02Z",
+      "deactivationDate": null
+    },
+    {
+      "deviceType": "Ohmpilot",
+      "deviceId": "f5ea46c1-5076-4ec8-acc4-f201e1e04a3e",
+      "deviceName": "Ohmpilot",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "123456789",
+      "firmware": {
+        "updateAvailable": true,
+        "installedVersion": "1.0.23-1",
+        "availableVersion": "1.0.27-3"
+      },
+      "isActive": true,
+      "activationDate": "2026-03-31T17:39:24Z",
+      "deactivationDate": null,
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "sensors": [
+        {
+          "sensorName": "Temperature",
+          "sensorType": "Temperature",
+          "isActive": true,
+          "activationDate": "2026-03-31T17:39:24Z",
+          "deactivationDate": null
+        }
+      ]
+    },
+    {
+      "deviceType": "Datalogger",
+      "deviceId": "ad0fe5df-0c2a-4eb9-b4cc-03bab7fafe01",
+      "deviceName": "Datalogger",
+      "deviceManufacturer": "Fronius",
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": "1.41.7-1",
+        "availableVersion": "1.41.7-1"
+      },
+      "isActive": true,
+      "activationDate": "2024-02-06T15:20:04Z",
+      "deactivationDate": null,
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "isOnline": true
+    },
+    {
+      "deviceType": "EVCharger",
+      "deviceId": "c35a56be-9c51-440e-986c-ebdc38d47fca",
+      "deviceName": "Wattpilot",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "123456789",
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": null,
+        "availableVersion": null
+      },
+      "isActive": true,
+      "activationDate": "2026-03-31T17:39:24Z",
+      "deactivationDate": null,
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "isOnline": true
+    }
+  ],
+  "links": {
+    "first": "*/pvsystems/00000000-0000-0000-0000-000000000000/devices?isactive=true&offset=0&limit=50",
+    "prev": null,
+    "self": "*/pvsystems/00000000-0000-0000-0000-000000000000/devices?isactive=true&offset=0&limit=50",
+    "next": null,
+    "last": "*/pvsystems/00000000-0000-0000-0000-000000000000/devices?isactive=true&offset=0&limit=50",
+    "totalItemsCount": 6
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "messages": [
+    {
+      "pvSystemId": "00000000-0000-0000-0000-000000000000",
+      "deviceId": "11111111-2222-3333-4444-555555555555",
+      "stateType": "NonLegacy",
+      "stateCode": 46,
+      "stateSeverity": "Error",
+      "logDateTime": "2026-03-13T12:02:06Z",
+      "text": "Communication error between inverter and battery"
+    }
+  ],
+  "links": {
+    "first": "*/pvsystems/00000000-0000-0000-0000-000000000000/messages/en?from=2026-02-28T00:00:00Z&to=2026-03-30T00:00:00Z&offset=0&limit=50",
+    "prev": null,
+    "self": "*/pvsystems/00000000-0000-0000-0000-000000000000/messages/en?from=2026-02-28T00:00:00Z&to=2026-03-30T00:00:00Z&offset=0&limit=50",
+    "next": null,
+    "last": "*/pvsystems/00000000-0000-0000-0000-000000000000/messages/en?from=2026-02-28T00:00:00Z&to=2026-03-30T00:00:00Z&offset=0&limit=50",
+    "totalItemsCount": 1
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "devices": [
+    {
+      "deviceType": "Inverter",
+      "deviceId": "5b0b3f0e-1d2c-4b7a-9f00-000000000001",
+      "deviceName": "Symo 8.2-3-M",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "987654321",
+      "deviceTypeDetails": "Symo 8.2-3-M",
+      "dataloggerId": "240.123456",
+      "nodeType": 254,
+      "numberMPPTrackers": 2,
+      "numberPhases": 3,
+      "peakPower": {
+        "dc1": 4500,
+        "dc2": 4000
+      },
+      "mppTrackers": [
+        {
+          "name": "dc1",
+          "power": 4500
+        },
+        {
+          "name": "dc2",
+          "power": 4000
+        }
+      ],
+      "nominalAcPower": 8200,
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": null,
+        "availableVersion": null
+      },
+      "isActive": true,
+      "activationDate": "2024-02-09T18:24:01Z",
+      "deactivationDate": null
+    },
+    {
+      "deviceType": "Datalogger",
+      "deviceId": "5b0b3f0e-1d2c-4b7a-9f00-000000000002",
+      "deviceName": "Datalogger",
+      "deviceManufacturer": "Fronius",
+      "firmware": {
+        "updateAvailable": false,
+        "installedVersion": "1.41.7-1",
+        "availableVersion": "1.41.7-1"
+      },
+      "isActive": true,
+      "activationDate": "2024-02-06T15:20:04Z",
+      "deactivationDate": null,
+      "dataloggerId": "240.123456",
+      "isOnline": true
+    },
+    {
+      "deviceType": "Battery",
+      "deviceId": "5b0b3f0e-1d2c-4b7a-9f00-000000000003",
+      "deviceName": "Old battery",
+      "deviceManufacturer": "Fronius",
+      "serialNumber": "123456789",
+      "capacity": 26670,
+      "dataloggerId": "pilot2-1.1b-12345678901234567890_123456789",
+      "maxChargePower": 10000,
+      "maxDischargePower": 10000,
+      "maxSOC": 100,
+      "minSOC": 15,
+      "firmware": {
+        "updateAvailable": true,
+        "installedVersion": "1.0.3-2",
+        "availableVersion": "1.0.4-7"
+      },
+      "isActive": false,
+      "activationDate": "2024-02-09T18:24:02Z",
+      "deactivationDate": "2023-01-01T00:00:00Z"
+    }
+  ],
+  "links": {
+    "first": null,
+    "prev": null,
+    "self": null,
+    "next": null,
+    "last": null,
+    "totalItemsCount": 3
+  }
+}

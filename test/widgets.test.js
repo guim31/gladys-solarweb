@@ -1,77 +1,126 @@
+// -----------------------------------------------------------------------------
+// The "Solar.web" widget: valid for the core (validateWidgetContent), within
+// its budget, bound to the features Gladys has, one system per instance, the
+// optional blocks hidden by their settings, no request of its own once read.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { validateWidgetContent } from '@gladysassistant/integration-sdk';
-import { createFakeGladys } from '@gladysassistant/integration-sdk/testing';
-import { buildDiscoveredDevices } from '../src/devices/index.js';
-import { simulateLanSession } from '../src/devices/plug.js';
-import { DEMO_STATUS_WIDGET, WIDGETS, refreshWidgets } from '../src/widgets.js';
-import { normalizeConfig } from '../src/config.js';
+import { createWorld } from './helpers/world.js';
+import { GEN24, SYMO } from './helpers/fakeSolarweb.js';
 
-const gladys = createFakeGladys();
-const config = normalizeConfig();
-const demoStatus = WIDGETS[DEMO_STATUS_WIDGET];
+async function content(world, settings = {}, language = 'fr') {
+  const ack = await world.gladys.fake.widgetGet('pv_system', { settings, language });
+  assert.equal(ack.success, true);
+  const result = ack.data.content;
+  assert.deepEqual(validateWidgetContent(result), [], 'valid for the core');
+  assert.ok(result.components.length <= 8, 'within the budget');
+  assert.ok(result.components.filter((c) => c.type === 'text').length <= 2);
+  return result;
+}
 
-// What the SDK passes to onWidgetGet, plus the config index.js adds.
-const getContent = (cfg = config) =>
-  demoStatus.get(gladys, { settings: {}, language: 'en', units: 'metric', config: cfg });
-
-test('the demo_status content is rendered exactly as sent', async () => {
-  // [] = nothing the core would drop, truncate or trim to the content budget.
-  assert.deepEqual(validateWidgetContent(await getContent()), []);
-});
-
-test('the degraded plug connection content is valid too', async () => {
-  simulateLanSession(false);
-  try {
-    const content = await getContent();
-    assert.deepEqual(validateWidgetContent(content), []);
-    const status = content.components.find((component) => component.type === 'status');
-    assert.ok(
-      status.items.some((item) => item.color === 'warning'),
-      'degraded shows a warning',
-    );
-  } finally {
-    simulateLanSession(true);
-  }
-});
-
-test('the live tiles reference features the integration publishes', async () => {
-  const featureIds = new Set(
-    buildDiscoveredDevices(gladys, config).flatMap((device) =>
-      device.features.map((feature) => feature.external_id),
-    ),
+test('bound to the created features, with the chart and the status list', async () => {
+  const world = await createWorld();
+  const requests = world.solarweb.requests.length;
+  const result = await content(world);
+  const created = new Set(
+    world.gladys.fake.discoveredDevices.flatMap((d) => d.features.map((f) => f.external_id)),
   );
-  const liveTiles = (await getContent()).components.filter((c) => c.device_feature);
-  assert.ok(liveTiles.length > 0, 'the template demonstrates a device-bound tile');
-  for (const tile of liveTiles) {
-    assert.ok(featureIds.has(tile.device_feature), `unknown feature ${tile.device_feature}`);
+  const tiles = result.components.filter((c) => c.type === 'value');
+  assert.equal(tiles.length, 6);
+  for (const tile of tiles) {
+    assert.ok(created.has(tile.device_feature), `${tile.device_feature} exists`);
   }
-});
-
-test('every button action of the content is handled and answers a short toast', async () => {
-  const buttons = (await getContent()).components.filter((c) => c.type === 'button' && c.action);
-  assert.ok(buttons.length > 0, 'the template demonstrates a widget action');
-  for (const { action } of buttons) {
-    const message = await demoStatus.action(gladys, {
-      actionKey: action.key,
-      params: action.params ?? {},
-      settings: {},
-      config,
-    });
-    assert.ok(message.en, 'the toast carries at least the mandatory `en` text');
-    assert.ok(message.en.length <= 200, 'toasts are capped at 200 characters');
-  }
-});
-
-test('an unknown widget action fails, so the user sees the error', async () => {
-  await assert.rejects(
-    demoStatus.action(gladys, { actionKey: 'unknown', params: {}, settings: {}, config }),
-    /Unknown widget action/,
+  const chart = result.components.find((c) => c.type === 'chart');
+  assert.equal(chart.device_features.length, 2);
+  const status = result.components.find((c) => c.type === 'status');
+  const labels = status.items.map((item) =>
+    typeof item.label === 'string' ? item.label : item.label.en,
   );
+  assert.deepEqual(labels, [
+    'GEN24 house',
+    'Self-consumption',
+    'Self-sufficiency',
+    'Battery',
+    'This month',
+    'This year',
+    'Measured at',
+  ]);
+  assert.equal(status.items[0].value.fr, 'En ligne');
+  assert.equal(status.items[1].value.fr, '100 %');
+  assert.equal(status.items[4].value.fr, '612,3 kWh');
+  // 08:12 UTC in Berlin.
+  assert.equal(status.items.at(-1).value, '10:12');
+  assert.equal(world.solarweb.requests.length, requests, 'no request to Solar.web');
+  await world.app.stop();
 });
 
-test('refreshWidgets nudges every widget', () => {
-  const fresh = createFakeGladys();
-  refreshWidgets(fresh);
-  assert.deepEqual(fresh.fake.widgetRefreshes, Object.keys(WIDGETS));
+test('one system per instance: the chosen one, the first by default, an unknown one said', async () => {
+  const world = await createWorld();
+  const symo = await content(world, { device: world.device(SYMO).external_id });
+  assert.equal(symo.components.filter((c) => c.type === 'value').length, 2, 'solar and today');
+  const first = await content(world, {});
+  assert.equal(first.components.filter((c) => c.type === 'value').length, 6);
+  const gone = await content(world, { device: 'ext:test-integration:system:other' });
+  assert.equal(gone.components[0].type, 'text');
+  assert.match(gone.components[0].text.fr, /plus suivie/);
+  await world.app.stop();
+});
+
+test('the chart and the status list can be hidden', async () => {
+  const world = await createWorld();
+  const result = await content(world, { show_chart: false, show_status: false });
+  assert.deepEqual([...new Set(result.components.map((c) => c.type))], ['value']);
+  await world.app.stop();
+});
+
+test('nothing added to Gladys: a sentence, and no request to Solar.web', async () => {
+  const world = await createWorld({ create: false });
+  const requests = world.solarweb.requests.length;
+  const result = await content(world);
+  assert.match(result.components[0].text.fr, /onglet Découverte/);
+  assert.equal(world.solarweb.requests.length, requests);
+  await world.app.stop();
+});
+
+test('the status list shows the name given in Gladys', async () => {
+  const world = await createWorld({ systems: [GEN24] });
+  world.gladys.devices[0].name = 'Toit maison';
+  const status = (await content(world)).components.find((c) => c.type === 'status');
+  assert.equal(status.items[0].label, 'Toit maison');
+  await world.app.stop();
+});
+
+test('not configured, nothing read: a sentence', async () => {
+  const empty = await createWorld({ config: { access_key_id: '' } });
+  const result = await content(empty);
+  assert.match(result.components[0].text.fr, /clé d'accès/);
+  await empty.app.stop();
+
+  const down = await createWorld({
+    store: undefined,
+    before: (solarweb) => {
+      solarweb.state.down = true;
+    },
+  });
+  const none = await content(down);
+  assert.match(none.components[0].text.en, /Solar\.web/);
+  await down.app.stop();
+});
+
+test('the last error appears in the status list', async () => {
+  const world = await createWorld({
+    systems: [GEN24],
+    before: (solarweb) =>
+      solarweb.addMessage(GEN24, {
+        stateCode: 475,
+        logDateTime: '2026-06-21T07:00:00Z',
+        text: 'Isolation Error',
+      }),
+  });
+  const status = (await content(world)).components.find((c) => c.type === 'status');
+  const item = status.items.find((i) => i.icon === 'alert-triangle');
+  assert.equal(item.value.es, 'Código 475 · Isolation Error');
+  await world.app.stop();
 });

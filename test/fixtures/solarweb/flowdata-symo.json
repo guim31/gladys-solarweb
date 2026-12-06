@@ -1,0 +1,71 @@
+{
+  "pvSystemId": "66666666-7777-8888-9999-000000000000",
+  "status": {
+    "isOnline": true
+  },
+  "data": {
+    "logDateTime": "2026-06-21T07:55:00Z",
+    "channels": [
+      {
+        "channelName": "PowerFeedIn",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      },
+      {
+        "channelName": "PowerLoad",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      },
+      {
+        "channelName": "PowerBattCharge",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      },
+      {
+        "channelName": "PowerPV",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      },
+      {
+        "channelName": "PowerOutput",
+        "channelType": "Power",
+        "unit": "W",
+        "value": 2840.5
+      },
+      {
+        "channelName": "BattSOC",
+        "channelType": "Percentage",
+        "unit": "%",
+        "value": null
+      },
+      {
+        "channelName": "RateSelfConsumption",
+        "channelType": "Percentage",
+        "unit": "%",
+        "value": null
+      },
+      {
+        "channelName": "RateSelfSufficiency",
+        "channelType": "Percentage",
+        "unit": "%",
+        "value": null
+      },
+      {
+        "channelName": "PowerEVCTotal",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      },
+      {
+        "channelName": "PowerOhmpilot",
+        "channelType": "Power",
+        "unit": "W",
+        "value": null
+      }
+    ]
+  }
+}

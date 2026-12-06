@@ -1,33 +1,47 @@
+// -----------------------------------------------------------------------------
+// The configuration form, normalized: the key trimmed, the followed systems
+// parsed (GUIDs only), the interval and the threshold bounded.
+// -----------------------------------------------------------------------------
+
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { normalizeConfig, DEFAULT_CONFIG } from '../src/config.js';
+import { DEFAULT_CONFIG, isConfigured, normalizeConfig, parseSystemList } from '../src/config.js';
 
-test('normalizeConfig returns the defaults when called with no argument', () => {
-  assert.deepEqual(normalizeConfig(), DEFAULT_CONFIG);
+test('defaults: 5 minutes, 1500 W, French names, every system', () => {
+  const config = normalizeConfig(DEFAULT_CONFIG);
+  assert.equal(config.pollIntervalMs, 5 * 60 * 1000);
+  assert.equal(config.exportThreshold, 1500);
+  assert.equal(config.language, 'fr');
+  assert.deepEqual(config.systemIds, []);
+  assert.equal(isConfigured(config), false);
 });
 
-test('normalizeConfig keeps user values over the defaults', () => {
-  const config = normalizeConfig({ latitude: 45.5, longitude: -73.6, unit: 'fahrenheit' });
-  assert.equal(config.latitude, 45.5);
-  assert.equal(config.longitude, -73.6);
-  assert.equal(config.unit, 'fahrenheit');
+test('the key is trimmed; both halves are needed', () => {
+  const config = normalizeConfig({ access_key_id: ' FKIA123 ', access_key_value: ' abc ' });
+  assert.equal(config.accessKeyId, 'FKIA123');
+  assert.equal(config.accessKeyValue, 'abc');
+  assert.equal(isConfigured(config), true);
+  assert.equal(isConfigured(normalizeConfig({ access_key_id: 'FKIA123' })), false);
 });
 
-test('normalizeConfig coerces numeric strings coming from a form', () => {
-  const config = normalizeConfig({ latitude: '48.8', longitude: '2.3', poll_frequency: '600' });
-  assert.equal(config.latitude, 48.8);
-  assert.equal(config.longitude, 2.3);
-  assert.equal(config.poll_frequency, 600);
-  assert.equal(typeof config.poll_frequency, 'number');
+test('followed systems: GUIDs separated by commas, spaces or lines, lowercased, once', () => {
+  assert.deepEqual(
+    parseSystemList(
+      '11111111-2222-3333-4444-555555555555,\n66666666-7777-8888-9999-AAAAAAAAAAAA; 11111111-2222-3333-4444-555555555555 x',
+    ),
+    {
+      ids: ['11111111-2222-3333-4444-555555555555', '66666666-7777-8888-9999-aaaaaaaaaaaa'],
+      invalid: ['x'],
+    },
+  );
+  assert.deepEqual(parseSystemList(undefined), { ids: [], invalid: [] });
 });
 
-test('normalizeConfig falls back to the default for a missing numeric field', () => {
-  const config = normalizeConfig({ unit: 'celsius' });
-  assert.equal(config.poll_frequency, DEFAULT_CONFIG.poll_frequency);
-});
-
-test('GLADYS_PREFER_LOCAL defaults to true and only an explicit false disables it', () => {
-  assert.equal(normalizeConfig().GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: true }).GLADYS_PREFER_LOCAL, true);
-  assert.equal(normalizeConfig({ GLADYS_PREFER_LOCAL: false }).GLADYS_PREFER_LOCAL, false);
+test('out-of-range values fall back to the defaults', () => {
+  const config = normalizeConfig({ poll_interval: '1', export_threshold: -5, language: 'it' });
+  assert.equal(config.pollIntervalMs, 5 * 60 * 1000);
+  assert.equal(config.exportThreshold, 1500);
+  assert.equal(config.language, 'fr');
+  assert.equal(normalizeConfig({ poll_interval: '60' }).pollIntervalMs, 60 * 60 * 1000);
+  assert.equal(normalizeConfig({ export_threshold: 0 }).exportThreshold, 0);
 });

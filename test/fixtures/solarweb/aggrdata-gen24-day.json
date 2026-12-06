@@ -1,0 +1,132 @@
+{
+  "pvSystemId": "11111111-2222-3333-4444-555555555555",
+  "data": [
+    {
+      "logDateTime": "2025-08-01",
+      "channels": [
+        {
+          "channelName": "OhmpilotEnergy",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 8619.0
+        },
+        {
+          "channelName": "EnergySelfConsumptionTotal",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 18202.1359
+        },
+        {
+          "channelName": "EnergySelfConsumption",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 13221.217
+        },
+        {
+          "channelName": "EnergyPurchased",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 389.0
+        },
+        {
+          "channelName": "EnergyProductionTotal",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 28069.4997
+        },
+        {
+          "channelName": "EnergyOutput",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 0.0
+        },
+        {
+          "channelName": "EnergyFeedIn",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 9867.3638
+        },
+        {
+          "channelName": "EnergyEVCChargeGrid",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 0.0
+        },
+        {
+          "channelName": "EnergyEVCChargeBatt",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 0.0
+        },
+        {
+          "channelName": "EnergyEVCCharge",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 0.0
+        },
+        {
+          "channelName": "EnergyDirectConsumption",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 4602.217
+        },
+        {
+          "channelName": "EnergyConsumptionTotal",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 17587.6977
+        },
+        {
+          "channelName": "EnergyBattDischargeGrid",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 17.6362
+        },
+        {
+          "channelName": "EnergyBattDischarge",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 3977.4807
+        },
+        {
+          "channelName": "EnergyBattChargeGrid",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 0.0
+        },
+        {
+          "channelName": "EnergyBattCharge",
+          "channelType": "Energy",
+          "unit": "Wh",
+          "value": 4980.9189
+        },
+        {
+          "channelName": "Savings",
+          "channelType": "Currency",
+          "unit": "EUR",
+          "value": 2.5799
+        },
+        {
+          "channelName": "Profits",
+          "channelType": "Currency",
+          "unit": "EUR",
+          "value": 3.7661
+        },
+        {
+          "channelName": "Earnings",
+          "channelType": "Currency",
+          "unit": "EUR",
+          "value": 1.1862
+        }
+      ]
+    }
+  ],
+  "links": {
+    "first": "*/pvsystems/11111111-2222-3333-4444-555555555555/aggrdata?period=2025-08&offset=0&limit=2",
+    "prev": null,
+    "self": "*/pvsystems/11111111-2222-3333-4444-555555555555/aggrdata?period=2025-08&offset=0&limit=2",
+    "next": "*/pvsystems/11111111-2222-3333-4444-555555555555/aggrdata?period=2025-08&offset=2&limit=2",
+    "last": "*/pvsystems/11111111-2222-3333-4444-555555555555/aggrdata?period=2025-08&offset=30&limit=2",
+    "totalItemsCount": 31
+  }
+}
