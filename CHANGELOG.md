@@ -10,6 +10,8 @@ the notes of the version's GitHub Release.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
 ### Added
 
 - Fronius PV systems through the Solar.web Query API (cloud): one device per
@@ -28,4 +30,5 @@ the notes of the version's GitHub Release.
 - Billed data points kept low: energies and messages read once an hour, only
   the PV systems added to Gladys read, a pause on HTTP 429.
 
-[Unreleased]: https://github.com/guim31/gladys-solarweb/commits/main
+[Unreleased]: https://github.com/guim31/gladys-solarweb/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/guim31/gladys-solarweb/releases/tag/v1.0.0
