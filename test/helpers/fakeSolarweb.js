@@ -156,7 +156,8 @@ export function createFakeSolarweb({ systems = [GEN24, SYMO] } = {}) {
 
     if (state.down) return error(503, 1001, 'Error while processing request.');
     if (header('AccessKeyId') !== state.keyId || header('AccessKeyValue') !== state.keyValue) {
-      return error(401, 1100, 'Unauthorized');
+      // The real API's answer to an unknown key (checked on swqapi.solarweb.com).
+      return error(401, 1102, 'AccessKey not found.');
     }
     if (state.rateLimited) {
       return error(429, 1009, 'Too many requests.', {

@@ -60,7 +60,8 @@ test('a wrong key is an auth error, and the key never appears in the message', a
   const err = await failure(client.get('/pvsystems'));
   assert.equal(err.kind, 'auth');
   assert.equal(err.status, 401);
-  assert.equal(err.apiCode, 1100);
+  assert.equal(err.apiCode, 1102);
+  assert.equal(err.message, 'HTTP 401 (AccessKey not found.)');
   assert.doesNotMatch(err.message, /wrong-secret-value|FKIA/);
 });
 
@@ -120,12 +121,13 @@ test('network failure, timeout and a non-JSON answer', async () => {
   assert.equal(net.kind, 'network');
   assert.match(net.message, /ECONNREFUSED/);
 
+  // The abort of AbortSignal.timeout(), as fetch rejects it (a real wait
+  // would rely on an unref'd timer: Node 22 ends the test before it fires).
   const slow = clientFor(null, {
-    timeoutMs: 20,
-    fetch: (url, init) =>
-      new Promise((resolve, reject) => {
-        init.signal.addEventListener('abort', () => reject(init.signal.reason));
-      }),
+    fetch: async (url, init) => {
+      assert.ok(init.signal instanceof AbortSignal, 'a timeout signal is passed');
+      throw new DOMException('The operation was aborted due to timeout', 'TimeoutError');
+    },
   });
   assert.equal((await failure(slow.get('/pvsystems'))).kind, 'timeout');
 
