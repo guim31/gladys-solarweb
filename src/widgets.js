@@ -45,6 +45,7 @@ export function messageContent(message) {
 export const notConfiguredContent = () => messageContent(WIDGET_MESSAGES.notConfigured);
 export const noDataContent = () => messageContent(WIDGET_MESSAGES.noData);
 export const unknownSystemContent = () => messageContent(WIDGET_MESSAGES.unknownSystem);
+export const addDeviceContent = () => messageContent(WIDGET_MESSAGES.addDevice);
 
 /** kWh as a short text: one decimal under 1000 kWh, none above (tiles are narrow). */
 function energyText(kwhValue, language) {
@@ -102,7 +103,8 @@ export function chooseSystem(gladys, inventory, settings) {
  */
 export function buildSystemContent({ gladys, system, reading, created, settings = {}, timeZone }) {
   const ids = systemIds(gladys, system);
-  const flow = reading.flow ?? {};
+  // An empty answer (every channel null) shows no value rather than 0.
+  const flow = reading.flow && !reading.flow.empty ? reading.flow : {};
   const F = FEATURES;
   const watts = (value) =>
     value === null || value === undefined ? null : Math.round(Math.max(value, 0));
@@ -113,7 +115,7 @@ export function buildSystemContent({ gladys, system, reading, created, settings 
       label: WIDGET_TEXT.solar,
       icon: 'sun',
       externalId: ids.feature(F.pvPower),
-      value: watts(pv ?? (flow.online ? 0 : null)),
+      value: watts(pv ?? (flow.online === true ? 0 : null)),
       unit: 'W',
     }),
   ];
@@ -182,19 +184,23 @@ export function buildSystemContent({ gladys, system, reading, created, settings 
       chart_type: WIDGET_CHART_TYPES.LINE,
     });
   }
-  const items = settings.show_status === false ? [] : statusItems({ system, reading, timeZone });
+  // The name given in Gladys, not the one of the API.
+  const name =
+    (gladys.devices ?? []).find((device) => device.external_id === ids.device)?.name ?? system.name;
+  const items =
+    settings.show_status === false ? [] : statusItems({ system, reading, timeZone, name });
   if (items.length > 0) {
     components.push({ type: 'status', items });
   }
   return { ttl_seconds: WIDGET_TTL_SECONDS, components };
 }
 
-function statusItems({ system, reading, timeZone }) {
+function statusItems({ system, reading, timeZone, name }) {
   const flow = reading.flow;
   const items = [];
   if (flow && flow.online !== null) {
     items.push({
-      label: (system.name ?? pick(WIDGET_TEXT.system, 'en')).slice(0, 40),
+      label: (name ?? pick(WIDGET_TEXT.system, 'en')).slice(0, 40),
       value: flow.online ? WIDGET_TEXT.online : WIDGET_TEXT.offline,
       icon: flow.online ? 'cloud' : 'cloud-off',
       color: flow.online ? WIDGET_COLORS.SUCCESS : WIDGET_COLORS.DANGER,

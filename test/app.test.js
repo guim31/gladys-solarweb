@@ -268,9 +268,57 @@ test('followed systems: only the listed ids; unknown and invalid entries are sai
     ['Symo barn'],
   );
   assert.ok(world.logs.at('info').some((line) => /not found for this key: 9999/.test(line.text)));
-  const status = world.gladys.fake.connectionStatus;
-  assert.equal(status.connected, false);
-  assert.match(status.message.fr, /not-an-id/);
+  assert.ok(world.logs.at('warn').some((line) => /not-an-id/.test(line.text)));
+  assert.equal(world.gladys.fake.connectionStatus.connected, true);
+  await world.app.stop();
+});
+
+test('no PV system for the key: disconnected status, connected again once one appears', async () => {
+  const world = await createWorld({ systems: [] });
+  assert.equal(world.gladys.fake.connectionStatus.connected, false);
+  assert.match(world.gladys.fake.connectionStatus.message.fr, /aucune installation/);
+  world.solarweb.state.systems = [GEN24];
+  await world.gladys.fake.scanRequest();
+  assert.equal(world.gladys.fake.connectionStatus.connected, true);
+  assert.equal(world.gladys.fake.discoveredDevices.length, 1);
+  await world.app.stop();
+});
+
+test('energies failing (HTTP 500): the flow is still published, nothing marked offline', async () => {
+  const world = await createWorld({ systems: [GEN24] });
+  world.solarweb.state.aggrDown = true;
+  world.solarweb.setChannel(GEN24, 'PowerPV', 4100);
+  world.clock.advance(60 * MIN);
+  await world.app.cycle();
+  assert.equal(world.state(GEN24, 'pv_power'), 4100);
+  assert.equal(world.gladys.fake.connectionStatus.connected, true);
+  assert.equal(world.gladys.fake.transports.at(-1).transport, 'cloud');
+  assert.equal(world.logs.at('warn').length, 1);
+  assert.match(world.logs.at('warn')[0].text, /energies not read/);
+  await world.app.stop();
+});
+
+test('an empty power flow (every channel null) publishes no power, not 0', async () => {
+  const world = await createWorld({ systems: [GEN24] });
+  for (const channel of world.solarweb.state.flows[GEN24].data.channels) {
+    channel.value = null;
+  }
+  const pv = `${world.device(GEN24).external_id}:pv_power`;
+  const count = () =>
+    world.gladys.fake.states.filter((s) => s.device_feature_external_id === pv).length;
+  const before = count();
+  world.clock.advance(5 * MIN);
+  await world.app.cycle();
+  assert.equal(count(), before);
+  assert.equal(world.state(GEN24, 'pv_power'), 1499, 'the last real value stays');
+  await world.app.stop();
+});
+
+test('messages: only errors are asked for, page by page', async () => {
+  const world = await createWorld({ systems: [GEN24] });
+  const request = world.solarweb.requests.find((r) => r.kind === 'messages');
+  assert.equal(request.query.get('stateseverity'), 'error');
+  assert.equal(request.query.get('offset'), '0');
   await world.app.stop();
 });
 
@@ -333,7 +381,15 @@ test('action "test the connection": success in green, every failure in red', asy
   assert.equal(limited.success, false);
   assert.match(limited.error.de, /HTTP 429/);
 
+  // A new test during the pause answers without asking Solar.web.
   world.solarweb.state.rateLimited = false;
+  const requests = world.solarweb.requests.length;
+  const paused = await world.gladys.fake.action('test_connection');
+  assert.equal(paused.success, false);
+  assert.match(paused.error.en, /HTTP 429/);
+  assert.equal(world.solarweb.requests.length, requests);
+
+  world.clock.advance(3 * 60 * MIN);
   world.solarweb.state.down = true;
   const down = await world.gladys.fake.action('test_connection');
   assert.equal(down.success, false);

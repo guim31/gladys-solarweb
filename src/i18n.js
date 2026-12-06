@@ -198,6 +198,12 @@ export const WIDGET_MESSAGES = {
     de: 'Noch keine Messwerte von Solar.web: Prüfe den Verbindungsstatus in der Konfiguration der Integration.',
     es: 'Todavía no hay mediciones de Solar.web: compruebe el estado de la conexión en la configuración de la integración.',
   },
+  addDevice: {
+    en: 'Add a PV system from the Discovery tab of the integration to see it here.',
+    fr: "Ajoutez une installation depuis l'onglet Découverte de l'intégration pour la voir ici.",
+    de: 'Füge eine Anlage über den Tab „Entdecken“ der Integration hinzu, um sie hier zu sehen.',
+    es: 'Añada una instalación desde la pestaña Descubrir de la integración para verla aquí.',
+  },
   unknownSystem: {
     en: 'This PV system is no longer followed: choose another one in the widget settings.',
     fr: "Cette installation n'est plus suivie : choisissez-en une autre dans les réglages du widget.",
@@ -245,12 +251,6 @@ export const MESSAGES = {
     de: 'Der Schlüssel funktioniert, aber ihm ist keine Anlage zugeordnet, oder keine der verfolgten IDs gehört dazu.',
     es: 'La clave funciona, pero no tiene ninguna instalación vinculada, o ninguno de los identificadores seguidos le pertenece.',
   },
-  invalidIds: (ids) => ({
-    en: `These entries are not PV system IDs and are ignored: ${ids}.`,
-    fr: `Ces valeurs ne sont pas des identifiants d'installation et sont ignorées : ${ids}.`,
-    de: `Diese Einträge sind keine Anlagen-IDs und werden ignoriert: ${ids}.`,
-    es: `Estas entradas no son identificadores de instalación y se ignoran: ${ids}.`,
-  }),
   publishFailed: (reason) => ({
     en: `Solar.web answers, but Gladys refused the devices (${reason}).`,
     fr: `Solar.web répond, mais Gladys a refusé les appareils (${reason}).`,

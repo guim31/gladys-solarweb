@@ -104,7 +104,17 @@ export function parseFlow(body) {
   const data = isObject(body.data) ? body.data : {};
   const ch = channelMap(data.channels);
   const battMode = body.status.battMode;
+  const values = [
+    'PowerPV',
+    'PowerFeedIn',
+    'PowerLoad',
+    'PowerBattCharge',
+    'PowerOutput',
+    'BattSOC',
+  ];
   return {
+    // Every channel null: Solar.web did not get the data in time (manual).
+    empty: values.every((name) => toNumber(ch[name]) === null),
     online: typeof body.status.isOnline === 'boolean' ? body.status.isOnline : null,
     // A name ("Normal") in the Swagger, a number in older answers.
     battMode:

@@ -159,11 +159,12 @@ export function buildStates(gladys, system, reading, config) {
   const F = FEATURES;
   const states = [];
   const flow = reading.flow;
-  if (flow) {
+  // An empty answer says nothing about the powers: nothing published.
+  if (flow && !flow.empty) {
     // PowerPV is null at night on some systems: nothing produced. Without a
     // Smart Meter the inverter output is the production.
     const pv = flow.pv ?? flow.output;
-    if (pv !== null || flow.online) {
+    if (pv !== null || flow.online === true) {
       numericState(states, ids.feature(F.pvPower), Math.max(pv ?? 0, 0), 0);
     }
     if (system.hasMeter) {

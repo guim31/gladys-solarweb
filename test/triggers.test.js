@@ -62,17 +62,27 @@ test('error_message: each new error once, the old ones and the events never', as
     logDateTime: '2026-06-21T08:31:00Z',
     text: 'Startup',
   });
+  // Same second as another error: both count.
+  world.solarweb.addMessage(GEN24, {
+    stateCode: 475,
+    logDateTime: '2026-06-21T08:30:00Z',
+    text: 'Isolation Error',
+  });
   await next(world, 60);
   await next(world, 60);
   const fired = events(world, 'error_message');
-  assert.equal(fired.length, 1);
+  assert.equal(fired.length, 2);
+  assert.deepEqual(
+    fired.map((event) => event.data.code),
+    [509, 475],
+  );
   assert.deepEqual(fired[0].data, {
     device: world.device(GEN24).external_id,
     system: 'GEN24 house',
     code: 509,
     message: 'No Feed In For 24 Hours',
   });
-  assert.equal(world.state(GEN24, 'last_error'), 'Code 509 · No Feed In For 24 Hours');
+  assert.equal(world.state(GEN24, 'last_error'), 'Code 475 · Isolation Error');
   await world.app.stop();
 });
 

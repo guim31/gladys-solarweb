@@ -34,6 +34,7 @@ import {
   WIDGET_KEY,
   buildSystemContent,
   chooseSystem,
+  addDeviceContent,
   noDataContent,
   notConfiguredContent,
   unknownSystemContent,
@@ -180,13 +181,15 @@ export function createApp({
 
   async function publishDevices() {
     const devices = buildDevices(gladys, service?.inventory, config);
-    if (devices.length === 0) return;
+    if (devices.length === 0) return false;
     try {
       await gladys.publishDiscoveredDevices(devices);
       issues.ok('publish', 'Devices accepted by Gladys again');
+      return true;
     } catch (err) {
       issues.fail('publish', `Gladys refused the devices (${err.message})`);
       await setStatus(false, MESSAGES.publishFailed(err.message));
+      return false;
     }
   }
 
@@ -219,10 +222,12 @@ export function createApp({
     await markReachable();
     if (result.inventory.systems.length === 0) {
       await setStatus(false, MESSAGES.noSystem);
-    } else if (config.invalidSystemIds.length > 0) {
-      await setStatus(false, MESSAGES.invalidIds(config.invalidSystemIds.join(', ').slice(0, 120)));
+      return result;
     }
-    await publishDevices();
+    if (await publishDevices()) {
+      // Back to "connected" after a "no system" or a refused publication.
+      await setStatus(true);
+    }
     return result;
   }
 
@@ -253,7 +258,8 @@ export function createApp({
 
   /**
    * Read one system: flow always, energies and messages when due.
-   * @returns {Promise<'ok'|'failed'|'stop'>} stop: the whole cycle stops (429, 401, down)
+   * @returns {Promise<'ok'|'read-then-stop'|'failed'|'stop'>} stop: the whole cycle
+   *   stops (429, 401, down); read-then-stop: the flow was read before that
    */
   async function readSystem(system) {
     const label = `PV system ${system.name ?? system.id}`;
@@ -265,10 +271,23 @@ export function createApp({
         await publishDevices();
       }
       await triggers.flow(system, flow, config);
-      if (service.energyDue(system)) {
+    } catch (err) {
+      return flowFailure(err, key, label);
+    }
+    issues.ok(key, `${label} read again`);
+    // Energies and messages: a failure there keeps the flow just read, and
+    // only a 429 or a refused key stops the cycle.
+    if (service.energyDue(system)) {
+      try {
         await service.readEnergy(system);
+        issues.ok(`energy ${system.id}`, `${label}: energies read again`);
+      } catch (err) {
+        if (await escalates(err)) return 'read-then-stop';
+        issues.fail(`energy ${system.id}`, `${label}: energies not read (${err.message})`);
       }
-      if (service.messagesDue(system)) {
+    }
+    if (service.messagesDue(system)) {
+      try {
         const { fresh, first, denied } = await service.readMessages(system, config.language);
         if (denied) {
           issues.fail(
@@ -279,27 +298,41 @@ export function createApp({
           issues.ok(`messages ${system.id}`, `${label}: messages readable again`);
           await triggers.messages(system, fresh, first);
         }
+      } catch (err) {
+        if (await escalates(err)) return 'read-then-stop';
+        issues.fail(`messages ${system.id}`, `${label}: messages not read (${err.message})`);
       }
-      issues.ok(key, `${label} read again`);
-      return 'ok';
-    } catch (err) {
-      if (err instanceof SolarwebError && ['rate_limit', 'auth'].includes(err.kind)) {
-        await reportFailure(err);
-        return 'stop';
-      }
-      if (err instanceof SolarwebError && ['forbidden', 'not_found', 'format'].includes(err.kind)) {
-        // This system only (access removed, deleted, odd answer).
-        issues.fail(key, `${label} not read (${err.message})`);
-        return 'failed';
-      }
+    }
+    return 'ok';
+  }
+
+  /** A 429 or a refused key: reported, and the cycle stops. */
+  async function escalates(err) {
+    if (err instanceof SolarwebError && ['rate_limit', 'auth'].includes(err.kind)) {
+      await reportFailure(err);
+      return true;
+    }
+    return false;
+  }
+
+  /** The power flow of a system could not be read. */
+  async function flowFailure(err, key, label) {
+    if (err instanceof SolarwebError && ['rate_limit', 'auth'].includes(err.kind)) {
       await reportFailure(err);
       return 'stop';
     }
+    if (err instanceof SolarwebError && ['forbidden', 'not_found', 'format'].includes(err.kind)) {
+      // This system only (access removed, deleted, odd answer).
+      issues.fail(key, `${label} not read (${err.message})`);
+      return 'failed';
+    }
+    await reportFailure(err);
+    return 'stop';
   }
 
   // --- The cycle -------------------------------------------------------------------
 
-  async function runCycle({ forWidget = false } = {}) {
+  async function runCycle() {
     if (!isConfigured(config) || !service || gladys.connected === false) {
       logger.debug('Cycle skipped (not configured or Gladys unreachable)');
       return;
@@ -315,20 +348,17 @@ export function createApp({
         if (!service.inventory || reachable === false) return;
       }
     }
-    let systems = createdSystems();
+    const systems = createdSystems();
     if (systems.length === 0) {
-      if (!forWidget) {
-        logger.debug('No PV system added to Gladys yet: nothing to refresh');
-        return;
-      }
-      systems = service.inventory.systems.slice(0, 1);
+      logger.debug('No PV system added to Gladys yet: nothing to refresh');
+      return;
     }
     const read = [];
     let stop = false;
     for (const system of systems) {
       const outcome = await readSystem(system);
-      if (outcome === 'ok') read.push(system);
-      if (outcome === 'stop') {
+      if (outcome === 'ok' || outcome === 'read-then-stop') read.push(system);
+      if (outcome === 'stop' || outcome === 'read-then-stop') {
         stop = true;
         break;
       }
@@ -347,9 +377,9 @@ export function createApp({
   }
 
   /** One cycle at a time: a caller arriving during a cycle waits for it. */
-  function cycle(options) {
+  function cycle() {
     if (!running) {
-      running = runCycle(options)
+      running = runCycle()
         .catch((err) => logger.error(`Refresh cycle failed (${err.message})`))
         .finally(() => {
           running = null;
@@ -407,7 +437,14 @@ export function createApp({
         await publishDevices();
       }
     }
+    if (config.invalidSystemIds.length > 0) {
+      logger.warn(
+        `Ignored in "PV systems followed", not PV system IDs: ${config.invalidSystemIds.join(', ')}`,
+      );
+    }
     discoveredAt = -Infinity;
+    // A cycle already running uses the previous configuration: one more after it.
+    await running;
     await cycle();
     schedule();
   }
@@ -418,6 +455,11 @@ export function createApp({
     async scanRequest() {
       logger.info('Discovery requested from Gladys');
       if (!service) return;
+      if (now() < pausedUntil) {
+        // Solar.web asked for a pause (HTTP 429): the known devices only.
+        await publishDevices();
+        return;
+      }
       await discoverAndPublish().catch(() => publishDevices());
     },
 
@@ -441,6 +483,11 @@ export function createApp({
       logger.info('Action: test the connection');
       if (!isConfigured(config) || !service) {
         throw new ActionFailure(MESSAGES.notConfigured);
+      }
+      if (now() < pausedUntil) {
+        throw new ActionFailure(
+          MESSAGES.rateLimited(Math.max(1, Math.ceil((pausedUntil - now()) / 60000))),
+        );
       }
       let result;
       try {
@@ -478,12 +525,9 @@ export function createApp({
       if (!isConfigured(config) || !service) {
         return notConfiguredContent();
       }
-      // Nothing added to Gladys: no cycle runs, read once for the widget.
-      if (service.inventory && createdSystems().length === 0) {
-        const first = service.inventory.systems[0];
-        if (first && !service.reading(first.id).flow) {
-          await cycle({ forWidget: true });
-        }
+      // A PV system not added to Gladys is never read (billed requests).
+      if (service.inventory?.systems.length > 0 && createdSystems().length === 0) {
+        return addDeviceContent();
       }
       const system = chooseSystem(gladys, service.inventory, settings);
       if (system === undefined) {

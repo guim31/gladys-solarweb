@@ -73,6 +73,7 @@ export function createFakeSolarweb({ systems = [GEN24, SYMO] } = {}) {
     rateLimitReset: null,
     down: false,
     messagesForbidden: false,
+    aggrDown: false,
   };
   const requests = [];
 
@@ -139,8 +140,21 @@ export function createFakeSolarweb({ systems = [GEN24, SYMO] } = {}) {
     if (!Number.isFinite(from)) {
       return error(400, 1005, 'Invalid date and time format.');
     }
-    const list = state.messages[id].filter((message) => Date.parse(message.logDateTime) >= from);
-    return json(200, { messages: list, links: { totalItemsCount: list.length } });
+    // Query parameters are case-insensitive on the real API.
+    const param = (name) =>
+      [...query.entries()].find(([key]) => key.toLowerCase() === name)?.[1] ?? null;
+    const severity = param('stateseverity');
+    const type = param('statetype');
+    const all = state.messages[id].filter(
+      (message) =>
+        Date.parse(message.logDateTime) >= from &&
+        (!severity || message.stateSeverity.toLowerCase() === severity.toLowerCase()) &&
+        (!type || message.stateType.toLowerCase() === type.toLowerCase()),
+    );
+    const offset = Number(param('offset') ?? 0);
+    const limit = Number(param('limit') ?? 50);
+    const list = all.slice(offset, offset + limit);
+    return json(200, { messages: list, links: { totalItemsCount: all.length } });
   }
 
   /**
@@ -190,7 +204,9 @@ export function createFakeSolarweb({ systems = [GEN24, SYMO] } = {}) {
       case 'flowdata':
         return json(200, flowOf(id));
       case 'aggrdata':
-        return aggregate(id, url.searchParams);
+        return state.aggrDown
+          ? error(500, 1001, 'Error while processing request.')
+          : aggregate(id, url.searchParams);
       case 'messages':
         return lang ? messages(id, url.searchParams) : error(404, 1002, 'Not found.');
       default:

@@ -75,19 +75,20 @@ test('the chart and the status list can be hidden', async () => {
   await world.app.stop();
 });
 
-test('nothing added to Gladys: cached values, read once for the widget', async () => {
+test('nothing added to Gladys: a sentence, and no request to Solar.web', async () => {
   const world = await createWorld({ create: false });
+  const requests = world.solarweb.requests.length;
   const result = await content(world);
-  const solar = result.components.find((c) => c.type === 'value');
-  assert.equal(solar.value, 1499);
-  assert.equal(solar.unit, 'W');
-  assert.equal(
-    result.components.find((c) => c.type === 'chart'),
-    undefined,
-  );
-  const flows = world.solarweb.count('flowdata');
-  await content(world);
-  assert.equal(world.solarweb.count('flowdata'), flows, 'not again');
+  assert.match(result.components[0].text.fr, /onglet Découverte/);
+  assert.equal(world.solarweb.requests.length, requests);
+  await world.app.stop();
+});
+
+test('the status list shows the name given in Gladys', async () => {
+  const world = await createWorld({ systems: [GEN24] });
+  world.gladys.devices[0].name = 'Toit maison';
+  const status = (await content(world)).components.find((c) => c.type === 'status');
+  assert.equal(status.items[0].label, 'Toit maison');
   await world.app.stop();
 });
 
@@ -98,7 +99,7 @@ test('not configured, nothing read: a sentence', async () => {
   await empty.app.stop();
 
   const down = await createWorld({
-    create: false,
+    store: undefined,
     before: (solarweb) => {
       solarweb.state.down = true;
     },

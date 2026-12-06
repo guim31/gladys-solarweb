@@ -35,6 +35,8 @@ export const ENERGY_PERIOD_MS = 60 * 60 * 1000;
 export const MESSAGES_PERIOD_MS = 60 * 60 * 1000;
 // The first message check looks this far back (no scene event for those).
 export const MESSAGES_LOOKBACK_MS = 24 * 60 * 60 * 1000;
+const MESSAGES_PAGE = 100;
+const MESSAGES_MAX_PAGES = 5;
 const STORE_KEY = 'inventory';
 
 /** Not the key itself: enough to tell that the key changed. */
@@ -43,23 +45,24 @@ export function keyFingerprint(accessKeyId) {
 }
 
 /** Year, month and day of an instant in a time zone, as the API encodes them. */
-export function localDate(ms, timeZone) {
+export function localDate(ms, timeZone, fallbackTimeZone) {
+  const format = (zone) =>
+    new Intl.DateTimeFormat('en-CA', {
+      timeZone: zone || undefined,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(new Date(ms));
   let parts;
   try {
-    parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: timeZone || undefined,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(new Date(ms));
+    parts = format(timeZone);
   } catch {
-    // An unknown time zone name: UTC rather than a crash.
-    parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: 'UTC',
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(new Date(ms));
+    // An unknown time zone name: the one of Gladys, then UTC, rather than a crash.
+    try {
+      parts = format(fallbackTimeZone);
+    } catch {
+      parts = format('UTC');
+    }
   }
   const get = (type) => parts.find((part) => part.type === type).value;
   const year = get('year');
@@ -98,6 +101,7 @@ export function createSolarwebService({
         energyAt: null,
         energyDay: null,
         lastError: null,
+        seenErrors: new Set(),
         messagesCheckedAt: null,
         messagesDenied: false,
       });
@@ -211,7 +215,7 @@ export function createSolarwebService({
     energyDue(system) {
       const reading = readingOf(system.id);
       if (reading.energyAt === null) return true;
-      const today = localDate(now(), system.timeZone ?? defaultTimeZone).day;
+      const today = localDate(now(), system.timeZone ?? defaultTimeZone, defaultTimeZone).day;
       return today !== reading.energyDay || now() - reading.energyAt >= ENERGY_PERIOD_MS * 0.95;
     },
 
@@ -222,7 +226,7 @@ export function createSolarwebService({
      */
     async readEnergy(system) {
       const at = now();
-      const date = localDate(at, system.timeZone ?? defaultTimeZone);
+      const date = localDate(at, system.timeZone ?? defaultTimeZone, defaultTimeZone);
       const path = `/pvsystems/${system.id}/aggrdata`;
       const day = parseAggregate(
         await client.get(path, { from: date.day, duration: 1, channel: DAY_CHANNELS.join(',') }),
@@ -278,14 +282,21 @@ export function createSolarwebService({
       const at = now();
       const first = reading.messagesCheckedAt === null || reading.messagesDenied;
       const from = first ? at - MESSAGES_LOOKBACK_MS : reading.messagesCheckedAt;
-      let list;
+      let list = [];
       try {
-        list = parseMessages(
-          await client.get(`/pvsystems/${system.id}/messages/${language}`, {
-            from: isoSeconds(from),
-            limit: 50,
-          }),
-        );
+        // Errors only, filtered by Solar.web: every message returned is billed.
+        for (let page = 0; page < MESSAGES_MAX_PAGES; page += 1) {
+          const batch = parseMessages(
+            await client.get(`/pvsystems/${system.id}/messages/${language}`, {
+              from: isoSeconds(from),
+              stateseverity: 'error',
+              offset: page * MESSAGES_PAGE,
+              limit: MESSAGES_PAGE,
+            }),
+          );
+          list = list.concat(batch);
+          if (batch.length < MESSAGES_PAGE) break;
+        }
       } catch (err) {
         if (err instanceof SolarwebError && err.kind === 'forbidden') {
           reading.messagesDenied = true;
@@ -296,13 +307,18 @@ export function createSolarwebService({
       }
       reading.messagesDenied = false;
       reading.messagesCheckedAt = at;
+      const keyOf = (message) =>
+        `${message.code}|${message.at}|${message.deviceId}|${message.text}`;
       const errors = list
         .filter(isErrorMessage)
         .sort((a, b) => (a.at ?? 0) - (b.at ?? 0))
-        .filter(
-          (message) =>
-            reading.lastError === null || (message.at ?? 0) > (reading.lastError.at ?? 0),
-        );
+        .filter((message) => !reading.seenErrors.has(keyOf(message)));
+      for (const message of errors) reading.seenErrors.add(keyOf(message));
+      // Bounded: the oldest keys go first (a Set keeps the insertion order).
+      for (const key of reading.seenErrors) {
+        if (reading.seenErrors.size <= 500) break;
+        reading.seenErrors.delete(key);
+      }
       if (errors.length > 0) {
         reading.lastError = errors[errors.length - 1];
       }

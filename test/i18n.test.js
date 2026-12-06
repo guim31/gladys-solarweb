@@ -113,7 +113,6 @@ test('connection status and action messages, built with values as long as real o
   }
   checkText(MESSAGES.rateLimited(120), 'MESSAGES.rateLimited', 300);
   checkText(MESSAGES.unreachable('connection failed (ENOTFOUND)'), 'MESSAGES.unreachable', 300);
-  checkText(MESSAGES.invalidIds('x'.repeat(120)), 'MESSAGES.invalidIds', 300);
   checkText(
     MESSAGES.publishFailed('Request failed with status code 422'),
     'MESSAGES.publishFailed',
